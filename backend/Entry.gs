@@ -648,7 +648,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_99999",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 99,
     "status": "active"
   },
@@ -657,7 +657,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17763",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 1,
     "status": "active"
   },
@@ -666,7 +666,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17808",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 2,
     "status": "active"
   },
@@ -675,7 +675,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17837",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 3,
     "status": "active"
   },
@@ -684,7 +684,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17875",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 4,
     "status": "active"
   },
@@ -693,7 +693,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17997",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 5,
     "status": "active"
   },
@@ -702,7 +702,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_19447",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 6,
     "status": "active"
   },
@@ -711,7 +711,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17779",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 7,
     "status": "active"
   },
@@ -720,7 +720,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17780",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 8,
     "status": "active"
   },
@@ -729,7 +729,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17784",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 9,
     "status": "active"
   },
@@ -738,7 +738,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17789",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 10,
     "status": "active"
   },
@@ -747,7 +747,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17790",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 11,
     "status": "active"
   },
@@ -756,7 +756,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17810",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 12,
     "status": "active"
   },
@@ -765,7 +765,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17813",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 13,
     "status": "active"
   },
@@ -774,7 +774,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17814",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 14,
     "status": "active"
   },
@@ -783,7 +783,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17817",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 15,
     "status": "active"
   },
@@ -792,7 +792,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17826",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 16,
     "status": "active"
   },
@@ -801,7 +801,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17827",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 17,
     "status": "active"
   },
@@ -810,7 +810,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17832",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 18,
     "status": "active"
   },
@@ -819,7 +819,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17858",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 19,
     "status": "active"
   },
@@ -828,7 +828,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17860",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 20,
     "status": "active"
   },
@@ -837,7 +837,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17869",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 21,
     "status": "active"
   },
@@ -846,7 +846,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17900",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 22,
     "status": "active"
   },
@@ -855,7 +855,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17947",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 23,
     "status": "active"
   },
@@ -864,7 +864,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17979",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 24,
     "status": "active"
   },
@@ -873,7 +873,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17983",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 25,
     "status": "active"
   },
@@ -882,7 +882,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18058",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 26,
     "status": "active"
   },
@@ -891,7 +891,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18680",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 27,
     "status": "active"
   },
@@ -900,7 +900,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_19448",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 28,
     "status": "active"
   },
@@ -909,7 +909,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_19449",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 29,
     "status": "active"
   },
@@ -918,7 +918,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_19450",
     "grade": "M4",
-    "room": "1",
+    "room": "3",
     "roll_no": 30,
     "status": "active"
   },
@@ -927,7 +927,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17388",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 1,
     "status": "active"
   },
@@ -936,7 +936,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17395",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 2,
     "status": "active"
   },
@@ -945,7 +945,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17397",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 3,
     "status": "active"
   },
@@ -954,7 +954,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17539",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 4,
     "status": "active"
   },
@@ -963,7 +963,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17581",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 5,
     "status": "active"
   },
@@ -972,7 +972,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18721",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 6,
     "status": "active"
   },
@@ -981,7 +981,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18722",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 7,
     "status": "active"
   },
@@ -990,7 +990,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18723",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 8,
     "status": "active"
   },
@@ -999,7 +999,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17405",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 9,
     "status": "active"
   },
@@ -1008,7 +1008,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17411",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 10,
     "status": "active"
   },
@@ -1017,7 +1017,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17440",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 11,
     "status": "active"
   },
@@ -1026,7 +1026,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17441",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 12,
     "status": "active"
   },
@@ -1035,7 +1035,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17458",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 13,
     "status": "active"
   },
@@ -1044,7 +1044,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17478",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 14,
     "status": "active"
   },
@@ -1053,7 +1053,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17481",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 15,
     "status": "active"
   },
@@ -1062,7 +1062,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17482",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 16,
     "status": "active"
   },
@@ -1071,7 +1071,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17495",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 17,
     "status": "active"
   },
@@ -1080,7 +1080,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17498",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 18,
     "status": "active"
   },
@@ -1089,7 +1089,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17520",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 19,
     "status": "active"
   },
@@ -1098,7 +1098,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17522",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 20,
     "status": "active"
   },
@@ -1107,7 +1107,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17532",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 21,
     "status": "active"
   },
@@ -1116,7 +1116,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17598",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 22,
     "status": "active"
   },
@@ -1125,7 +1125,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17626",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 23,
     "status": "active"
   },
@@ -1134,7 +1134,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_17630",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 24,
     "status": "active"
   },
@@ -1143,7 +1143,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18725",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 25,
     "status": "active"
   },
@@ -1152,7 +1152,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_18726",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 26,
     "status": "active"
   },
@@ -1161,7 +1161,7 @@ function importOfficialRoster2569() {
     "academic_year_id": "yr_2569",
     "student_uid": "std_19130",
     "grade": "M5",
-    "room": "1",
+    "room": "3",
     "roll_no": 27,
     "status": "active"
   }
@@ -1284,6 +1284,67 @@ function repairMisplacedCrossGradeSubmissions(injectedRepo = null) {
 
   if (typeof Logger !== "undefined") {
     Logger.log("repairMisplacedCrossGradeSubmissions result: " + JSON.stringify(result, null, 2));
+  }
+  return result;
+}
+
+/**
+ * One-Click Migration & Repair for Academic Year 2569:
+ * 1. Converts all M4 room 1 -> room 3 (4/1 => 4/3) and M5 room 1 -> room 3 (5/1 => 5/3) in Enrollments
+ * 2. Runs repairMisplacedCrossGradeSubmissions() to move misplaced M5 student submissions (e.g. 17522, 17482) from M4/PHT4-W03 -> M5/PHT5-W03
+ *
+ * Run directly from Google Apps Script editor:
+ * Run -> migrateRoomsTo3AndRepair2569
+ */
+function migrateRoomsTo3AndRepair2569(injectedRepo = null) {
+  const repo = injectedRepo || getRepository_();
+  const enrollments = repo.getTable("Enrollments") || [];
+  const updatedEnrollments = [];
+  const now = new Date().toISOString();
+
+  for (const enr of enrollments) {
+    if (enr.academic_year_id !== "yr_2569") continue;
+    if (enr.grade !== "M4" && enr.grade !== "M5") continue;
+    if (String(enr.room).trim() === "1") {
+      enr.room = "3";
+      repo.saveEnrollment(enr);
+      updatedEnrollments.push({
+        enrollment_id: enr.enrollment_id,
+        student_uid: enr.student_uid,
+        grade: enr.grade,
+        from_room: "1",
+        to_room: "3"
+      });
+    }
+  }
+
+  if (updatedEnrollments.length > 0) {
+    repo.recordAuditLog({
+      audit_id: `aud_${AuthService.generateSecureToken().substring(0, 12)}`,
+      actor_type: "system",
+      actor_uid: "sys_migration",
+      action: "ENROLLMENT_ROOMS_MIGRATED_TO_3",
+      object_type: "Enrollments",
+      object_id: "yr_2569",
+      outcome: "SUCCESS",
+      change_summary: `Migrated ${updatedEnrollments.length} yr_2569 enrollments (4/1=>4/3, 5/1=>5/3)`,
+      at: now
+    });
+  }
+
+  const repairRes = repairMisplacedCrossGradeSubmissions(repo);
+
+  const result = {
+    ok: true,
+    rooms_updated_count: updatedEnrollments.length,
+    submissions_repaired_count: repairRes.repaired_count,
+    repaired_submissions: repairRes.repaired_items,
+    skipped_submissions: repairRes.skipped_items,
+    message_th: `อัปเดตห้องเรียนเป็น 4/3 และ 5/3 จำนวน ${updatedEnrollments.length} รายการ และย้ายใบงานผิดชั้นกลับ ม.5 จำนวน ${repairRes.repaired_count} รายการเรียบร้อยแล้ว`
+  };
+
+  if (typeof Logger !== "undefined") {
+    Logger.log("migrateRoomsTo3AndRepair2569 result: " + JSON.stringify(result, null, 2));
   }
   return result;
 }
@@ -1576,6 +1637,7 @@ if (typeof module !== "undefined" && module.exports) {
     initializeDatabase,
     seedSampleData,
     importOfficialRoster2569,
-    repairMisplacedCrossGradeSubmissions
+    repairMisplacedCrossGradeSubmissions,
+    migrateRoomsTo3AndRepair2569
   };
 }

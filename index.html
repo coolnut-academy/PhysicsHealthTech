@@ -261,17 +261,15 @@
         </div>
         <div>
           <label style="font-family:var(--font-hud);font-size:12px;font-weight:600;color:var(--text-cyan);display:block;margin-bottom:4px">ระดับชั้น:</label>
-          <select id="teacher-grade-select" class="form-control" style="min-height:38px;padding:4px 12px;width:160px;font-family:var(--font-hud)">
-            <option value="M4" selected>มัธยมศึกษาปีที่ 4</option>
-            <option value="M5">มัธยมศึกษาปีที่ 5</option>
+          <select id="teacher-grade-select" class="form-control" style="min-height:38px;padding:4px 12px;width:190px;font-family:var(--font-hud)">
+            <option value="M4" selected>มัธยมศึกษาปีที่ 4 (ม.4/3)</option>
+            <option value="M5">มัธยมศึกษาปีที่ 5 (ม.5/3)</option>
           </select>
         </div>
         <div>
           <label style="font-family:var(--font-hud);font-size:12px;font-weight:600;color:var(--text-cyan);display:block;margin-bottom:4px">ห้องเรียน:</label>
-          <select id="teacher-room-select" class="form-control" style="min-height:38px;padding:4px 12px;width:140px;font-family:var(--font-hud)">
-            <option value="1" selected>ห้อง 1</option>
-            <option value="2">ห้อง 2</option>
-            <option value="all">ทุกห้องเรียน</option>
+          <select id="teacher-room-select" class="form-control" style="min-height:38px;padding:4px 12px;width:130px;font-family:var(--font-hud)">
+            <option value="3" selected>ห้อง 3</option>
           </select>
         </div>
         <div style="margin-left:auto;font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:6px">
@@ -610,7 +608,7 @@
 
       <div class="form-group">
         <label class="form-label" for="import-csv-text">หรือ วางข้อมูล CSV (คัดลอกจาก Excel มาวางได้เลย)</label>
-        <textarea id="import-csv-text" class="form-control" rows="5" placeholder="code_5_digit,display_name,grade,room,roll_no&#10;17763,นายพิพัฒน์ จุลบุตร,M5,1,1&#10;17808,นายอโณทัย จรัญไชยกุล,M5,1,2" style="font-family:var(--font-mono);font-size:12px"></textarea>
+        <textarea id="import-csv-text" class="form-control" rows="5" placeholder="code_5_digit,display_name,grade,room,roll_no&#10;17763,นายพิพัฒน์ จุลบุตร,M5,3,1&#10;17808,นายอโณทัย จรัญไชยกุล,M5,3,2" style="font-family:var(--font-mono);font-size:12px"></textarea>
       </div>
 
       <div id="import-status-box" style="display:none;padding:12px;border-radius:var(--radius-md);margin-bottom:14px;font-size:13px"></div>

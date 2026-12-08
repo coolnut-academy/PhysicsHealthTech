@@ -219,7 +219,7 @@ const AuthService = {
           photo_url: student.photo_url || null,
           photo_drive_file_id: student.photo_drive_file_id || null,
           grade: activeEnr ? activeEnr.grade : "M4",
-          room: activeEnr ? activeEnr.room : "1",
+          room: activeEnr ? activeEnr.room : "3",
           roll_no: activeEnr ? activeEnr.roll_no : null,
           academic_year_id: activeEnr ? activeEnr.academic_year_id : "yr_2569",
           available_enrollments: availableEnrollments

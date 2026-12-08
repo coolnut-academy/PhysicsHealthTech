@@ -13,7 +13,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { api, repairMisplacedCrossGradeSubmissions } = require("../../backend/Entry.gs");
+const { api, repairMisplacedCrossGradeSubmissions, migrateRoomsTo3AndRepair2569 } = require("../../backend/Entry.gs");
 const SheetRepository = require("../../backend/SheetRepository.gs");
 const AuthService = require("../../backend/AuthService.gs");
 const {
@@ -364,6 +364,41 @@ function runGradeRefreshIsolationTests() {
     // Verify idempotency
     const repair2 = repairMisplacedCrossGradeSubmissions(repo);
     assert.strictEqual(repair2.repaired_count, 0, "Second repair run must be idempotent (0 changes)");
+  }
+
+  // Test 6: One-click room migration (4/1 => 4/3, 5/1 => 5/3) + combined repair + UI/CSV consistency
+  {
+    console.log("  - Test 6: migrateRoomsTo3AndRepair2569 converts 4/1=>4/3, 5/1=>5/3 idempotently & index.html/CSV match");
+    const migRes1 = migrateRoomsTo3AndRepair2569(repo);
+    assert.strictEqual(migRes1.ok, true);
+    assert.strictEqual(migRes1.rooms_updated_count, 2, "Both M4 and M5 yr_2569 enrollments must migrate from room 1 to 3");
+
+    const m4Room3 = api({
+      action: "teacher.gradebookMatrix",
+      session_token: tokTch,
+      payload: { academic_year_id: "yr_2569", grade: "M4", room: "3" }
+    }, repo);
+    assert.strictEqual(m4Room3.ok, true);
+    assert.strictEqual(m4Room3.data.rows.length, 1);
+    assert.strictEqual(String(m4Room3.data.rows[0].room), "3");
+
+    const m5Room3 = api({
+      action: "teacher.gradebookMatrix",
+      session_token: tokTch,
+      payload: { academic_year_id: "yr_2569", grade: "M5", room: "3" }
+    }, repo);
+    assert.strictEqual(m5Room3.ok, true);
+    assert.strictEqual(m5Room3.data.rows.length, 1);
+    assert.strictEqual(String(m5Room3.data.rows[0].room), "3");
+
+    const migRes2 = migrateRoomsTo3AndRepair2569(repo);
+    assert.strictEqual(migRes2.rooms_updated_count, 0, "Second migration run must be idempotent");
+
+    const html = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
+    assert(html.includes('value="3" selected>ห้อง 3'), "index.html room selector must default to Room 3");
+    assert(!html.includes('<option value="2">ห้อง 2</option>'), "Non-existent Room 2 option must be removed");
+    const csv = fs.readFileSync(path.join(__dirname, "..", "..", "Enrollments_2569.csv"), "utf8");
+    assert(!/,(M4|M5),1,/.test(csv), "Enrollments_2569.csv must have no remaining room 1 entries");
   }
 
   console.log("✔ All Grade Refresh Isolation & Misplaced Submission Repair Tests Passed!\n");

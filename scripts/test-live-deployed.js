@@ -102,7 +102,7 @@ async function callGas(action, payload, sessionToken = null) {
     const matrixRes = await callGas('teacher.gradebookMatrix', {
       academic_year_id: 'yr_2569',
       grade: 'M4',
-      room: '1'
+      room: '3'
     }, teacherToken);
     console.log(`  Duration: ${matrixRes._durationMs} ms`);
     if (!matrixRes.ok) {

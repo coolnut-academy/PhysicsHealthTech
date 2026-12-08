@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const app = {
     currentGrade: "M4",
     currentYearId: "yr_2569",
-    currentRoom: "1",
+    currentRoom: "3",
     currentWorksheetFilter: "all",
     worksheetCards: [],
     selectedWorksheet: null,
@@ -633,7 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         contextEl.innerHTML = `
           <div class="status-badge status-submitted" style="font-size:13px;padding:5px 12px;display:flex;align-items:center;gap:6px">
-            <i data-lucide="graduation-cap" style="width:16px;height:16px"></i> ชั้นมัธยมศึกษาปีที่ ${profile.grade === "M4" ? "4" : "5"} (ห้อง ${profile.room || "1"} เลขที่ ${profile.roll_no || "-"})
+            <i data-lucide="graduation-cap" style="width:16px;height:16px"></i> ชั้นมัธยมศึกษาปีที่ ${profile.grade === "M4" ? "4" : "5"} (ห้อง ${profile.room || "3"} เลขที่ ${profile.roll_no || "-"})
           </div>
           ${yearSelectHtml}
         `;
@@ -1355,17 +1355,32 @@ document.addEventListener("DOMContentLoaded", () => {
       this.startProgress();
 
       try {
-        const res = await window.apiClient.call("teacher.gradebookMatrix", {
+        let res = await window.apiClient.call("teacher.gradebookMatrix", {
           academic_year_id: this.currentYearId,
           grade: this.currentGrade,
           room: this.currentRoom
         });
+
+        let legacyRoomNotice = false;
+        if (res.ok && res.data && Array.isArray(res.data.rows) && res.data.rows.length === 0 && this.currentRoom === "3") {
+          // Graceful transition before Google Sheets Enrollments column is migrated from 1 -> 3
+          const fallbackRes = await window.apiClient.call("teacher.gradebookMatrix", {
+            academic_year_id: this.currentYearId,
+            grade: this.currentGrade,
+            room: "all"
+          });
+          if (fallbackRes.ok && fallbackRes.data && fallbackRes.data.rows && fallbackRes.data.rows.length > 0) {
+            res = fallbackRes;
+            legacyRoomNotice = true;
+          }
+        }
 
         if (!res.ok) {
           container.innerHTML = `<div class="card" style="color:var(--crimson-alert)">${res.error.message_th}</div>`;
           return;
         }
 
+        res.data._legacyRoomNotice = legacyRoomNotice;
         this.renderTeacherMatrix(res.data);
       } catch (err) {
         container.innerHTML = `<div class="card" style="color:var(--crimson-alert)">เกิดข้อผิดพลาด: ${err.message}</div>`;
@@ -1489,7 +1504,15 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       ` : "";
 
+      const legacyRoomHtml = data._legacyRoomNotice ? `
+        <div class="card" style="padding:12px 16px;margin-bottom:16px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);font-size:13px;color:var(--text-cyan);display:flex;align-items:center;gap:8px">
+          <i data-lucide="info" style="width:16px;height:16px;flex-shrink:0"></i>
+          <span>ฐานข้อมูล Google Sheets ยังเก็บเลขห้องเป็นห้องเดิม (1) — รันฟังก์ชัน <b>migrateRoomsTo3AndRepair2569</b> ใน Apps Script เพื่ออัปเดตฐานข้อมูลเป็น <b>ม.4/3</b> และ <b>ม.5/3</b></span>
+        </div>
+      ` : "";
+
       container.innerHTML = `
+        ${legacyRoomHtml}
         ${outOfRosterHtml}
         ${getTrackerHtml(this.selectedTrackerWs)}
         <div class="matrix-container">
@@ -1801,7 +1824,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
 
     downloadRosterTemplate() {
-      const csv = "\uFEFFcode_5_digit,display_name,grade,room,roll_no\r\n17763,นายพิพัฒน์ จุลบุตร,M5,1,1\r\n17808,นายอโณทัย จรัญไชยกุล,M5,1,2\r\n17837,นายชัชพงษ์ ไชยา,M5,1,3";
+      const csv = "\uFEFFcode_5_digit,display_name,grade,room,roll_no\r\n17763,นายพิพัฒน์ จุลบุตร,M5,3,1\r\n17808,นายอโณทัย จรัญไชยกุล,M5,3,2\r\n17837,นายชัชพงษ์ ไชยา,M5,3,3";
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2526,11 +2549,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async exportGradebook() {
       try {
-        const res = await window.apiClient.call("teacher.exportGradebook", {
+        let res = await window.apiClient.call("teacher.exportGradebook", {
           academic_year_id: this.currentYearId,
           grade: this.currentGrade,
           room: this.currentRoom
         });
+        if (res.ok && res.data && res.data.csv_content && res.data.csv_content.trim().split(/\r?\n/).length <= 1 && this.currentRoom === "3") {
+          res = await window.apiClient.call("teacher.exportGradebook", {
+            academic_year_id: this.currentYearId,
+            grade: this.currentGrade,
+            room: "all"
+          });
+        }
 
         if (res.ok) {
           const blob = new Blob([res.data.csv_content], { type: "text/csv;charset=utf-8;" });

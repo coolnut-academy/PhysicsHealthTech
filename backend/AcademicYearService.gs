@@ -265,7 +265,7 @@ const AcademicYearService = {
       if (!displayName) displayName = `นักเรียนรหัส ${code5Digit}`;
 
       const grade = (row.grade || "M4").toUpperCase().trim();
-      const room = String(row.room || "1").trim();
+      const room = String(row.room || "3").trim();
       const rollNo = parseInt(row.roll_no || 0, 10) || 0;
 
       // Find existing student by code_5_digit
