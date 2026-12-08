@@ -1181,6 +1181,114 @@ function importOfficialRoster2569() {
 }
 
 /**
+ * One-Click Repair Helper for Misplaced Cross-Grade Submissions (e.g. M.5 student submitting PHT4-W03 after page refresh)
+ * Run directly from Google Apps Script editor:
+ * Run -> repairMisplacedCrossGradeSubmissions
+ *
+ * Safely moves out-of-roster submissions to the student's sole active enrolled grade in that academic year,
+ * preserving all attached SubmissionVersions and SubmissionFiles without overwriting any existing submission.
+ */
+function repairMisplacedCrossGradeSubmissions(injectedRepo = null) {
+  const repo = injectedRepo || getRepository_();
+  const submissions = repo.getTable("Submissions") || [];
+  const enrollments = repo.getTable("Enrollments") || [];
+  const versions = repo.getTable("SubmissionVersions") || [];
+
+  const repairedItems = [];
+  const skippedItems = [];
+  const now = new Date().toISOString();
+
+  for (const sub of submissions) {
+    if (sub.deleted_at) continue;
+    const isOut = sub.out_of_roster === true || String(sub.out_of_roster).toUpperCase() === "TRUE";
+    if (!isOut) continue;
+
+    // Find student's active enrollments for this academic year
+    const activeEnrs = enrollments.filter(
+      e => e.student_uid === sub.student_uid && e.academic_year_id === sub.academic_year_id && e.status === "active"
+    );
+    if (activeEnrs.length !== 1) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "NO_UNIQUE_ENROLLMENT" });
+      continue;
+    }
+
+    const targetGrade = activeEnrs[0].grade;
+    if (!targetGrade || targetGrade === sub.grade) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "SAME_GRADE" });
+      continue;
+    }
+
+    const fromPrefix = sub.grade === "M4" ? "PHT4-" : (sub.grade === "M5" ? "PHT5-" : null);
+    const toPrefix = targetGrade === "M4" ? "PHT4-" : (targetGrade === "M5" ? "PHT5-" : null);
+    if (!fromPrefix || !toPrefix || !String(sub.worksheet_code || "").startsWith(fromPrefix)) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "UNEXPECTED_WORKSHEET_PREFIX" });
+      continue;
+    }
+
+    const targetWsCode = String(sub.worksheet_code).replace(fromPrefix, toPrefix);
+
+    // Ensure we never overwrite an already-existing submission for the target worksheet
+    const conflict = repo.findSubmissionByWorksheetAndStudent(targetWsCode, sub.student_uid, sub.academic_year_id, targetGrade);
+    if (conflict) {
+      skippedItems.push({
+        submission_id: sub.submission_id,
+        student_uid: sub.student_uid,
+        reason: "TARGET_ALREADY_EXISTS",
+        existing_submission_id: conflict.submission_id
+      });
+      continue;
+    }
+
+    const oldGrade = sub.grade;
+    const oldWsCode = sub.worksheet_code;
+    sub.grade = targetGrade;
+    sub.worksheet_code = targetWsCode;
+    sub.out_of_roster = false;
+    sub.updated_at = now;
+    repo.saveSubmission(sub);
+
+    // Also update out_of_roster_at_submit flag on linked SubmissionVersions
+    const linkedVersions = versions.filter(v => v.submission_id === sub.submission_id && !v.deleted_at);
+    for (const ver of linkedVersions) {
+      ver.out_of_roster_at_submit = false;
+      repo.upsertRowInTable("SubmissionVersions", v => v.submission_version_id === ver.submission_version_id, ver);
+    }
+
+    repo.recordAuditLog({
+      audit_id: `aud_${AuthService.generateSecureToken().substring(0, 12)}`,
+      actor_type: "system",
+      actor_uid: "sys_repair",
+      action: "SUBMISSION_GRADE_REPAIRED",
+      object_type: "Submission",
+      object_id: sub.submission_id,
+      outcome: "SUCCESS",
+      change_summary: `Moved ${sub.student_uid} ${oldGrade}/${oldWsCode} -> ${targetGrade}/${targetWsCode}`,
+      at: now
+    });
+
+    repairedItems.push({
+      submission_id: sub.submission_id,
+      student_uid: sub.student_uid,
+      from: `${oldGrade}/${oldWsCode}`,
+      to: `${targetGrade}/${targetWsCode}`
+    });
+  }
+
+  const result = {
+    ok: true,
+    repaired_count: repairedItems.length,
+    skipped_count: skippedItems.length,
+    repaired_items: repairedItems,
+    skipped_items: skippedItems
+  };
+
+  if (typeof Logger !== "undefined") {
+    Logger.log("repairMisplacedCrossGradeSubmissions result: " + JSON.stringify(result, null, 2));
+  }
+  return result;
+}
+
+/**
  * Handle HTTP POST Requests (from GitHub Pages or external API clients)
  * Expected payload: JSON string in postData.contents with standard envelope:
  * { action, request_id, session_token, payload }
@@ -1467,6 +1575,7 @@ if (typeof module !== "undefined" && module.exports) {
     api,
     initializeDatabase,
     seedSampleData,
-    importOfficialRoster2569
+    importOfficialRoster2569,
+    repairMisplacedCrossGradeSubmissions
   };
 }

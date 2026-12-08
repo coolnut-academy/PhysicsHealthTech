@@ -17,13 +17,17 @@ const StudentService = {
     const studentUid = Authorization.enforceStudent(session);
     let { academic_year_id, grade } = payload || {};
 
+    const allStudentEnrollments = (repository.findEnrollmentsByStudent
+      ? repository.findEnrollmentsByStudent(studentUid)
+      : (repository.getTable("Enrollments") || []).filter(e => e.student_uid === studentUid)
+    ).filter(e => e.status === "active");
+    allStudentEnrollments.sort((a, b) => (repository.getYearBe(b.academic_year_id) || 0) - (repository.getYearBe(a.academic_year_id) || 0));
+
     if (!academic_year_id || !grade) {
-      const activeEnr = (repository.findEnrollmentsByStudent(studentUid) || [])
-        .filter(e => e.status === "active")
-        .sort((a, b) => (b.academic_year_id || "").localeCompare(a.academic_year_id || ""))[0];
+      const activeEnr = allStudentEnrollments[0];
       if (activeEnr) {
-        academic_year_id = activeEnr.academic_year_id;
-        grade = activeEnr.grade;
+        academic_year_id = academic_year_id || activeEnr.academic_year_id;
+        grade = grade || activeEnr.grade;
       }
     }
 
@@ -36,13 +40,19 @@ const StudentService = {
       throw new Error("USER_NOT_FOUND: ไม่พบข้อมูลนักเรียน");
     }
 
-    // Check enrollment for this year and grade
-    const enrollment = repository.findActiveEnrollment(studentUid, academic_year_id, grade);
+    // Check enrollment for this year and grade.
+    // Auto-heal mismatched grade: if client sent a stale/default grade (e.g. "M4" after refresh)
+    // but this student is actively enrolled in another grade for the same academic year (e.g. "M5"),
+    // resolve strictly to their enrolled grade so M.5 students never bleed into M.4.
+    let enrollment = repository.findActiveEnrollment(studentUid, academic_year_id, grade);
+    if (!enrollment && allStudentEnrollments.length > 0) {
+      const enrolledInSameYear = allStudentEnrollments.find(e => e.academic_year_id === academic_year_id);
+      if (enrolledInSameYear) {
+        grade = enrolledInSameYear.grade;
+        enrollment = enrolledInSameYear;
+      }
+    }
     const isOutOfRoster = !enrollment;
-
-    const allStudentEnrollments = (repository.getTable("Enrollments") || [])
-      .filter(e => e.student_uid === studentUid && e.status === "active");
-    allStudentEnrollments.sort((a, b) => (repository.getYearBe(b.academic_year_id) || 0) - (repository.getYearBe(a.academic_year_id) || 0));
 
     const availableEnrollments = allStudentEnrollments.map(e => ({
       enrollment_id: e.enrollment_id,

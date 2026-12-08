@@ -286,6 +286,11 @@ class SheetRepository {
     );
   }
 
+  findEnrollmentsByStudent(studentUid) {
+    const table = this.getTable("Enrollments") || [];
+    return table.filter(e => e.student_uid === studentUid);
+  }
+
   findEnrollments(academicYearId, grade, room) {
     const table = this.getTable("Enrollments") || [];
     return table.filter(e => {
@@ -514,7 +519,10 @@ class SheetRepository {
 
   findOutOfRosterSubmissions(academicYearId, grade) {
     const table = this.getTable("Submissions");
-    return table.filter(s => s.academic_year_id === academicYearId && s.grade === grade && s.out_of_roster && !s.deleted_at);
+    return table.filter(s => {
+      const isOut = s.out_of_roster === true || String(s.out_of_roster).toUpperCase() === "TRUE";
+      return s.academic_year_id === academicYearId && s.grade === grade && isOut && !s.deleted_at;
+    });
   }
 
   saveOperation(op) {

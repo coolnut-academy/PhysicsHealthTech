@@ -15,12 +15,13 @@ const runLifecycleAndIsolationTests = require("./test-lifecycle-and-isolation");
 const runRevisionImmutabilityTests = require("./test-revision-immutability");
 const runSessionsSnapshotTests = require("./integration/sessions-snapshot.test");
 const runStudentProfilePhotoTests = require("./integration/student-profile-photo.test");
+const runGradeRefreshIsolationTests = require("./integration/grade-refresh-isolation.test");
 
 console.log("===============================================================");
 console.log("     PhysicsHealthTech V2.0 - Comprehensive Test Suite         ");
 console.log("===============================================================\n");
 
-let totalSuites = 13;
+let totalSuites = 14;
 let passedSuites = 0;
 
 try {
@@ -58,6 +59,9 @@ try {
   passedSuites++;
 
   runStudentProfilePhotoTests();
+  passedSuites++;
+
+  runGradeRefreshIsolationTests();
   passedSuites++;
 
   console.log("▶ Running UI, Mobile & A4 Compression Checks...");

@@ -377,6 +377,11 @@ class SheetRepository {
     );
   }
 
+  findEnrollmentsByStudent(studentUid) {
+    const table = this.getTable("Enrollments") || [];
+    return table.filter(e => e.student_uid === studentUid);
+  }
+
   findEnrollments(academicYearId, grade, room) {
     const table = this.getTable("Enrollments") || [];
     return table.filter(e => {
@@ -605,7 +610,10 @@ class SheetRepository {
 
   findOutOfRosterSubmissions(academicYearId, grade) {
     const table = this.getTable("Submissions");
-    return table.filter(s => s.academic_year_id === academicYearId && s.grade === grade && s.out_of_roster && !s.deleted_at);
+    return table.filter(s => {
+      const isOut = s.out_of_roster === true || String(s.out_of_roster).toUpperCase() === "TRUE";
+      return s.academic_year_id === academicYearId && s.grade === grade && isOut && !s.deleted_at;
+    });
   }
 
   saveOperation(op) {
@@ -1747,13 +1755,17 @@ const StudentService = {
     const studentUid = Authorization.enforceStudent(session);
     let { academic_year_id, grade } = payload || {};
 
+    const allStudentEnrollments = (repository.findEnrollmentsByStudent
+      ? repository.findEnrollmentsByStudent(studentUid)
+      : (repository.getTable("Enrollments") || []).filter(e => e.student_uid === studentUid)
+    ).filter(e => e.status === "active");
+    allStudentEnrollments.sort((a, b) => (repository.getYearBe(b.academic_year_id) || 0) - (repository.getYearBe(a.academic_year_id) || 0));
+
     if (!academic_year_id || !grade) {
-      const activeEnr = (repository.findEnrollmentsByStudent(studentUid) || [])
-        .filter(e => e.status === "active")
-        .sort((a, b) => (b.academic_year_id || "").localeCompare(a.academic_year_id || ""))[0];
+      const activeEnr = allStudentEnrollments[0];
       if (activeEnr) {
-        academic_year_id = activeEnr.academic_year_id;
-        grade = activeEnr.grade;
+        academic_year_id = academic_year_id || activeEnr.academic_year_id;
+        grade = grade || activeEnr.grade;
       }
     }
 
@@ -1766,13 +1778,19 @@ const StudentService = {
       throw new Error("USER_NOT_FOUND: ไม่พบข้อมูลนักเรียน");
     }
 
-    // Check enrollment for this year and grade
-    const enrollment = repository.findActiveEnrollment(studentUid, academic_year_id, grade);
+    // Check enrollment for this year and grade.
+    // Auto-heal mismatched grade: if client sent a stale/default grade (e.g. "M4" after refresh)
+    // but this student is actively enrolled in another grade for the same academic year (e.g. "M5"),
+    // resolve strictly to their enrolled grade so M.5 students never bleed into M.4.
+    let enrollment = repository.findActiveEnrollment(studentUid, academic_year_id, grade);
+    if (!enrollment && allStudentEnrollments.length > 0) {
+      const enrolledInSameYear = allStudentEnrollments.find(e => e.academic_year_id === academic_year_id);
+      if (enrolledInSameYear) {
+        grade = enrolledInSameYear.grade;
+        enrollment = enrolledInSameYear;
+      }
+    }
     const isOutOfRoster = !enrollment;
-
-    const allStudentEnrollments = (repository.getTable("Enrollments") || [])
-      .filter(e => e.student_uid === studentUid && e.status === "active");
-    allStudentEnrollments.sort((a, b) => (repository.getYearBe(b.academic_year_id) || 0) - (repository.getYearBe(a.academic_year_id) || 0));
 
     const availableEnrollments = allStudentEnrollments.map(e => ({
       enrollment_id: e.enrollment_id,
@@ -3787,14 +3805,17 @@ const TeacherService = {
         worksheets_header: worksheets.map(ws => ({ code: ws.code || ws.worksheet_code, title: ws.title || (`ใบงานที่ ${ws.order_no || 1}`), order_no: ws.order_no || 1 })),
         rows,
         out_of_roster_count: outOfRosterSubmissions.length,
-        out_of_roster_items: outOfRosterSubmissions.map(s => ({
-          submission_id: s.submission_id,
-          student_uid: s.student_uid,
-          student_name: s.student_name,
-          code_5_digit: s.code_5_digit,
-          worksheet_code: s.worksheet_code,
-          submitted_at: s.submitted_at
-        }))
+        out_of_roster_items: outOfRosterSubmissions.map(s => {
+          const st = repository.findStudentByUid(s.student_uid);
+          return {
+            submission_id: s.submission_id,
+            student_uid: s.student_uid,
+            student_name: s.student_name || (st ? st.display_name : String()),
+            code_5_digit: s.code_5_digit || (st ? st.code_5_digit : String()),
+            worksheet_code: s.worksheet_code,
+            submitted_at: s.submitted_at || s.latest_version_submitted_at || s.created_at || null
+          };
+        })
       }
     };
   },
@@ -5431,6 +5452,114 @@ function importOfficialRoster2569() {
 }
 
 /**
+ * One-Click Repair Helper for Misplaced Cross-Grade Submissions (e.g. M.5 student submitting PHT4-W03 after page refresh)
+ * Run directly from Google Apps Script editor:
+ * Run -> repairMisplacedCrossGradeSubmissions
+ *
+ * Safely moves out-of-roster submissions to the student's sole active enrolled grade in that academic year,
+ * preserving all attached SubmissionVersions and SubmissionFiles without overwriting any existing submission.
+ */
+function repairMisplacedCrossGradeSubmissions(injectedRepo = null) {
+  const repo = injectedRepo || getRepository_();
+  const submissions = repo.getTable("Submissions") || [];
+  const enrollments = repo.getTable("Enrollments") || [];
+  const versions = repo.getTable("SubmissionVersions") || [];
+
+  const repairedItems = [];
+  const skippedItems = [];
+  const now = new Date().toISOString();
+
+  for (const sub of submissions) {
+    if (sub.deleted_at) continue;
+    const isOut = sub.out_of_roster === true || String(sub.out_of_roster).toUpperCase() === "TRUE";
+    if (!isOut) continue;
+
+    // Find student's active enrollments for this academic year
+    const activeEnrs = enrollments.filter(
+      e => e.student_uid === sub.student_uid && e.academic_year_id === sub.academic_year_id && e.status === "active"
+    );
+    if (activeEnrs.length !== 1) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "NO_UNIQUE_ENROLLMENT" });
+      continue;
+    }
+
+    const targetGrade = activeEnrs[0].grade;
+    if (!targetGrade || targetGrade === sub.grade) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "SAME_GRADE" });
+      continue;
+    }
+
+    const fromPrefix = sub.grade === "M4" ? "PHT4-" : (sub.grade === "M5" ? "PHT5-" : null);
+    const toPrefix = targetGrade === "M4" ? "PHT4-" : (targetGrade === "M5" ? "PHT5-" : null);
+    if (!fromPrefix || !toPrefix || !String(sub.worksheet_code || "").startsWith(fromPrefix)) {
+      skippedItems.push({ submission_id: sub.submission_id, student_uid: sub.student_uid, reason: "UNEXPECTED_WORKSHEET_PREFIX" });
+      continue;
+    }
+
+    const targetWsCode = String(sub.worksheet_code).replace(fromPrefix, toPrefix);
+
+    // Ensure we never overwrite an already-existing submission for the target worksheet
+    const conflict = repo.findSubmissionByWorksheetAndStudent(targetWsCode, sub.student_uid, sub.academic_year_id, targetGrade);
+    if (conflict) {
+      skippedItems.push({
+        submission_id: sub.submission_id,
+        student_uid: sub.student_uid,
+        reason: "TARGET_ALREADY_EXISTS",
+        existing_submission_id: conflict.submission_id
+      });
+      continue;
+    }
+
+    const oldGrade = sub.grade;
+    const oldWsCode = sub.worksheet_code;
+    sub.grade = targetGrade;
+    sub.worksheet_code = targetWsCode;
+    sub.out_of_roster = false;
+    sub.updated_at = now;
+    repo.saveSubmission(sub);
+
+    // Also update out_of_roster_at_submit flag on linked SubmissionVersions
+    const linkedVersions = versions.filter(v => v.submission_id === sub.submission_id && !v.deleted_at);
+    for (const ver of linkedVersions) {
+      ver.out_of_roster_at_submit = false;
+      repo.upsertRowInTable("SubmissionVersions", v => v.submission_version_id === ver.submission_version_id, ver);
+    }
+
+    repo.recordAuditLog({
+      audit_id: `aud_${AuthService.generateSecureToken().substring(0, 12)}`,
+      actor_type: "system",
+      actor_uid: "sys_repair",
+      action: "SUBMISSION_GRADE_REPAIRED",
+      object_type: "Submission",
+      object_id: sub.submission_id,
+      outcome: "SUCCESS",
+      change_summary: `Moved ${sub.student_uid} ${oldGrade}/${oldWsCode} -> ${targetGrade}/${targetWsCode}`,
+      at: now
+    });
+
+    repairedItems.push({
+      submission_id: sub.submission_id,
+      student_uid: sub.student_uid,
+      from: `${oldGrade}/${oldWsCode}`,
+      to: `${targetGrade}/${targetWsCode}`
+    });
+  }
+
+  const result = {
+    ok: true,
+    repaired_count: repairedItems.length,
+    skipped_count: skippedItems.length,
+    repaired_items: repairedItems,
+    skipped_items: skippedItems
+  };
+
+  if (typeof Logger !== "undefined") {
+    Logger.log("repairMisplacedCrossGradeSubmissions result: " + JSON.stringify(result, null, 2));
+  }
+  return result;
+}
+
+/**
  * Handle HTTP POST Requests (from GitHub Pages or external API clients)
  * Expected payload: JSON string in postData.contents with standard envelope:
  * { action, request_id, session_token, payload }
@@ -5717,6 +5846,7 @@ if (typeof module !== "undefined" && module.exports) {
     api,
     initializeDatabase,
     seedSampleData,
-    importOfficialRoster2569
+    importOfficialRoster2569,
+    repairMisplacedCrossGradeSubmissions
   };
 }

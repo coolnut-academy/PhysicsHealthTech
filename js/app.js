@@ -322,11 +322,49 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     },
 
+    /**
+     * Resolve authoritative (academic_year_id, grade) for a student profile
+     * Prevents M.5 students from ever falling back to hardcoded "M4" after page refresh (F5)
+     */
+    resolveStudentContext(profile, preferredYearId = null) {
+      if (!profile) return;
+      const enrollments = Array.isArray(profile.available_enrollments) ? profile.available_enrollments : [];
+      if (enrollments.length > 0) {
+        const targetYear = preferredYearId || profile.academic_year_id || this.currentYearId;
+        const matched = enrollments.find(e => e.academic_year_id === targetYear) || enrollments[0];
+        if (matched) {
+          if (matched.academic_year_id) this.currentYearId = matched.academic_year_id;
+          if (matched.grade) this.currentGrade = matched.grade;
+          return;
+        }
+      }
+      if (profile.academic_year_id) {
+        this.currentYearId = profile.academic_year_id;
+      }
+      if (profile.grade && !profile.is_out_of_roster) {
+        this.currentGrade = profile.grade;
+      }
+    },
+
+    clearDashboardCache() {
+      try {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const k = sessionStorage.key(i);
+          if (k && k.startsWith("PHT_CACHE_DASHBOARD_")) {
+            sessionStorage.removeItem(k);
+          }
+        }
+      } catch (e) {}
+    },
+
     checkAuth() {
       if (window.apiClient.isLoggedIn()) {
         const role = window.apiClient.getRole();
         const profile = window.apiClient.getProfile() || {};
         this.currentProfile = profile;
+        if (role === "student") {
+          this.resolveStudentContext(profile);
+        }
         this.showLoggedInView(role, profile);
       } else {
         this.showLoginView();
@@ -356,8 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let avatarSrc = profile?.photo_url;
         if (!avatarSrc && profile) {
           avatarSrc = (profile.student_uid && localStorage.getItem("PHT_PROFILE_PHOTO_" + profile.student_uid))
-            || (profile.code_5_digit && localStorage.getItem("PHT_PROFILE_PHOTO_" + profile.code_5_digit))
-            || localStorage.getItem("PHT_PROFILE_PHOTO_LAST_UPLOADED");
+            || (profile.code_5_digit && localStorage.getItem("PHT_PROFILE_PHOTO_" + profile.code_5_digit));
           if (avatarSrc) profile.photo_url = avatarSrc;
         }
         if (avatarSrc) {
@@ -376,6 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("view-student-portal").style.display = "none";
         this.loadTeacherMatrix();
       } else {
+        this.resolveStudentContext(profile);
         nameEl.textContent = `${profile.display_name} (${profile.code_5_digit})`;
         roleEl.textContent = "STUDENT";
         document.getElementById("view-student-portal").style.display = "block";
@@ -405,14 +443,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (res.ok) {
+          this.clearDashboardCache();
           window.apiClient.setSession(res.data.session_token, res.data.profile);
           this.currentProfile = res.data.profile;
-          if (res.data.profile.grade) {
-            this.currentGrade = res.data.profile.grade;
-          }
-          if (res.data.profile.academic_year_id) {
-            this.currentYearId = res.data.profile.academic_year_id;
-          }
+          this.resolveStudentContext(res.data.profile);
           this.showLoggedInView("student", res.data.profile);
         } else {
           errBox.textContent = res.error.message_th || "เข้าสู่ระบบไม่สำเร็จ";
@@ -473,6 +507,10 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         await window.apiClient.call("auth.logout");
       } catch (e) {}
+      this.clearDashboardCache();
+      this.currentProfile = null;
+      this.currentGrade = "M4";
+      this.currentYearId = "yr_2569";
       window.apiClient.clearSession();
       this.showLoginView();
     },
@@ -482,8 +520,15 @@ document.addEventListener("DOMContentLoaded", () => {
     async loadStudentDashboard() {
       const container = document.getElementById("student-worksheets-container");
 
-      // SWR Cache Check: if cached data exists, render immediately for instant display
-      const cacheKey = `PHT_CACHE_DASHBOARD_${this.currentYearId}_${this.currentGrade}`;
+      // Always ensure grade & year strictly match the student's active enrollment
+      const storedProfile = this.currentProfile || window.apiClient?.getProfile();
+      if (storedProfile) {
+        this.resolveStudentContext(storedProfile, this.currentYearId);
+      }
+
+      // SWR Cache Check: scope strictly by student_uid so shared devices never bleed state
+      const studentUidKey = storedProfile?.student_uid || storedProfile?.code_5_digit || "anon";
+      const cacheKey = `PHT_CACHE_DASHBOARD_${studentUidKey}_${this.currentYearId}_${this.currentGrade}`;
       const cached = sessionStorage.getItem(cacheKey);
       let hadCached = false;
       if (cached) {
@@ -513,7 +558,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const data = res.data;
-        sessionStorage.setItem(cacheKey, JSON.stringify(data));
+        if (data?.profile && !data.profile.is_out_of_roster && data.profile.grade) {
+          this.currentGrade = data.profile.grade;
+        }
+        const resolvedCacheKey = `PHT_CACHE_DASHBOARD_${data?.profile?.student_uid || studentUidKey}_${this.currentYearId}_${this.currentGrade}`;
+        sessionStorage.setItem(resolvedCacheKey, JSON.stringify(data));
         this.renderStudentDashboard(data);
       } catch (err) {
         if (!hadCached) {
@@ -528,24 +577,34 @@ document.addEventListener("DOMContentLoaded", () => {
     renderStudentDashboard(data) {
       const { profile, score_summary, worksheet_summary, worksheet_cards } = data;
       if (profile) {
-        this.currentProfile = profile;
+        // Never allow an out-of-roster mismatched grade response to poison saved session profile
+        const existingProfile = window.apiClient?.getProfile() || this.currentProfile || {};
+        if (!profile.is_out_of_roster && profile.grade) {
+          this.currentGrade = profile.grade;
+        }
+        this.currentProfile = {
+          ...profile,
+          role: profile.role || existingProfile.role || "student",
+          academic_year_id: profile.academic_year_id || this.currentYearId
+        };
         if (!profile.photo_url) {
           const cachedPhoto = (profile.student_uid && localStorage.getItem("PHT_PROFILE_PHOTO_" + profile.student_uid))
             || (profile.code_5_digit && localStorage.getItem("PHT_PROFILE_PHOTO_" + profile.code_5_digit))
-            || localStorage.getItem("PHT_PROFILE_PHOTO_LAST_UPLOADED")
-            || (window.apiClient && window.apiClient.getProfile()?.photo_url);
+            || (existingProfile.student_uid === profile.student_uid ? existingProfile.photo_url : null);
           if (cachedPhoto) {
             profile.photo_url = cachedPhoto;
+            this.currentProfile.photo_url = cachedPhoto;
           }
         }
         if (profile.photo_url) {
           this.currentProfile.photo_url = profile.photo_url;
-          window.apiClient?.setSession(window.apiClient.sessionToken, profile);
           try {
             if (profile.student_uid) localStorage.setItem("PHT_PROFILE_PHOTO_" + profile.student_uid, profile.photo_url);
             if (profile.code_5_digit) localStorage.setItem("PHT_PROFILE_PHOTO_" + profile.code_5_digit, profile.photo_url);
-            localStorage.setItem("PHT_PROFILE_PHOTO_LAST_UPLOADED", profile.photo_url);
           } catch (e) {}
+        }
+        if (!profile.is_out_of_roster) {
+          window.apiClient?.setSession(window.apiClient.sessionToken, this.currentProfile);
         }
       }
       this.worksheetCards = worksheet_cards || [];
@@ -1209,14 +1268,23 @@ document.addEventListener("DOMContentLoaded", () => {
           file_base64: file.base64
         }));
 
+        // Derive authoritative submission grade from worksheet code and active student enrollment
+        const wsCode = this.selectedWorksheet.worksheet_code;
+        let submitGrade = this.currentGrade;
+        if (wsCode && wsCode.startsWith("PHT5-")) {
+          submitGrade = "M5";
+        } else if (wsCode && wsCode.startsWith("PHT4-")) {
+          submitGrade = "M4";
+        }
+
         setStep(2, 60, `กำลังส่งข้อมูลภาพและใบงาน (${filesPayload.length} หน้า)...`);
 
         let batchSuccess = false;
         try {
           const batchRes = await window.apiClient.call("submissions.submitBatch", {
-            worksheet_code: this.selectedWorksheet.worksheet_code,
+            worksheet_code: wsCode,
             academic_year_id: this.currentYearId,
-            grade: this.currentGrade,
+            grade: submitGrade,
             note: note,
             files: filesPayload
           });
@@ -1231,9 +1299,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!batchSuccess) {
           setStep(2, 35, "กำลังเชื่อมต่อระบบอัปโหลด...");
           const beginRes = await window.apiClient.call("submissions.begin", {
-            worksheet_code: this.selectedWorksheet.worksheet_code,
+            worksheet_code: wsCode,
             academic_year_id: this.currentYearId,
-            grade: this.currentGrade
+            grade: submitGrade
           });
           if (!beginRes.ok) throw new Error(beginRes.error.message_th);
           const opId = beginRes.data.upload_op_id;
@@ -1254,13 +1322,16 @@ document.addEventListener("DOMContentLoaded", () => {
           setStep(3, 85, "กำลังบันทึกข้อมูลและออกหลักฐาน...");
           const compRes = await window.apiClient.call("submissions.complete", {
             upload_op_id: opId,
-            worksheet_code: this.selectedWorksheet.worksheet_code,
+            worksheet_code: wsCode,
             academic_year_id: this.currentYearId,
-            grade: this.currentGrade,
+            grade: submitGrade,
             note: note
           });
           if (!compRes.ok) throw new Error(compRes.error.message_th);
         }
+
+        // Purge stale dashboard SWR cache so fresh submission status is guaranteed immediately
+        this.clearDashboardCache();
 
         setStep(3, 100, "ส่งใบงานสำเร็จเรียบร้อยแล้ว!");
         this.showToast("ส่งใบงานสำเร็จเรียบร้อยแล้ว!", "success");
@@ -1401,7 +1472,25 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       }).join("");
 
+      const outOfRosterItems = Array.isArray(data.out_of_roster_items) ? data.out_of_roster_items : [];
+      const outOfRosterHtml = outOfRosterItems.length > 0 ? `
+        <div class="card" style="padding:14px 18px;margin-bottom:18px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4)">
+          <div style="font-family:var(--font-hud);font-weight:700;color:var(--amber-warn);font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:8px">
+            <i data-lucide="alert-triangle" style="width:16px;height:16px"></i>
+            พบรายการส่งงานนอกบัญชีรายชื่อของชั้นนี้ (${outOfRosterItems.length} รายการ)
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${outOfRosterItems.map(item => `
+              <span class="missing-pill" style="border-color:rgba(245,158,11,0.5);color:#fde68a;background:rgba(245,158,11,0.12)">
+                ${item.code_5_digit || item.student_uid} ${item.student_name || ""} • ${item.worksheet_code}
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
       container.innerHTML = `
+        ${outOfRosterHtml}
         ${getTrackerHtml(this.selectedTrackerWs)}
         <div class="matrix-container">
           <table class="matrix-table">
@@ -2335,11 +2424,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const uid = profile.student_uid;
         const code = profile.code_5_digit;
 
-        // Persist photo in localStorage so it NEVER disappears across dashboard fetches
+        // Persist photo in localStorage scoped strictly to this student
         try {
           if (uid) localStorage.setItem("PHT_PROFILE_PHOTO_" + uid, savedPhotoUrl);
           if (code) localStorage.setItem("PHT_PROFILE_PHOTO_" + code, savedPhotoUrl);
-          localStorage.setItem("PHT_PROFILE_PHOTO_LAST_UPLOADED", savedPhotoUrl);
         } catch (e) {}
 
         this.currentProfile.photo_url = savedPhotoUrl;

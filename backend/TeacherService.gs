@@ -139,14 +139,17 @@ const TeacherService = {
         worksheets_header: worksheets.map(ws => ({ code: ws.code || ws.worksheet_code, title: ws.title || (`ใบงานที่ ${ws.order_no || 1}`), order_no: ws.order_no || 1 })),
         rows,
         out_of_roster_count: outOfRosterSubmissions.length,
-        out_of_roster_items: outOfRosterSubmissions.map(s => ({
-          submission_id: s.submission_id,
-          student_uid: s.student_uid,
-          student_name: s.student_name,
-          code_5_digit: s.code_5_digit,
-          worksheet_code: s.worksheet_code,
-          submitted_at: s.submitted_at
-        }))
+        out_of_roster_items: outOfRosterSubmissions.map(s => {
+          const st = repository.findStudentByUid(s.student_uid);
+          return {
+            submission_id: s.submission_id,
+            student_uid: s.student_uid,
+            student_name: s.student_name || (st ? st.display_name : String()),
+            code_5_digit: s.code_5_digit || (st ? st.code_5_digit : String()),
+            worksheet_code: s.worksheet_code,
+            submitted_at: s.submitted_at || s.latest_version_submitted_at || s.created_at || null
+          };
+        })
       }
     };
   },
