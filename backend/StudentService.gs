@@ -166,7 +166,10 @@ const StudentService = {
         };
       });
 
-      const orderNo = ws.order_no || (parseInt(String(wsCode).replace(/\D/g, ""), 10) || 1);
+      const wsMatch = String(wsCode || "").match(/W(\d+)$/i);
+      const orderNo = (ws.order_no && Number(ws.order_no) <= 50)
+        ? Number(ws.order_no)
+        : (wsMatch ? parseInt(wsMatch[1], 10) : 1);
       const sessionRange = (ws.session_start && ws.session_end) 
         ? `${ws.session_start}-${ws.session_end}` 
         : `${Math.max(1, (orderNo * 2) - 1)}-${Math.min(20, orderNo * 2)}`;

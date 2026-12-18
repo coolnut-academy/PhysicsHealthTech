@@ -756,6 +756,46 @@ document.addEventListener("DOMContentLoaded", () => {
       this.applyWorksheetFilter();
     },
 
+    resolveWorksheetOrder(wsCode, fallbackOrder = 1) {
+      const m = String(wsCode || "").match(/W(\d+)$/i);
+      if (m) return parseInt(m[1], 10);
+      const n = Number(fallbackOrder);
+      return (n > 0 && n <= 50) ? n : 1;
+    },
+
+    resolveWorksheetTitle(card) {
+      const rawTitle = String(card?.title || "").trim();
+      const isBrokenFallback = !rawTitle || /^ใบงานที่\s*[45]\d{2}$/.test(rawTitle);
+      if (!isBrokenFallback) return rawTitle;
+      const firstTaskTitle = card?.task_summaries?.[0]?.title;
+      if (firstTaskTitle && String(firstTaskTitle).trim()) {
+        return String(firstTaskTitle).trim();
+      }
+      const order = this.resolveWorksheetOrder(card?.worksheet_code || card?.code, card?.order_no);
+      return `ใบงานที่ ${order}`;
+    },
+
+    resolveWorksheetSessionRange(card) {
+      const raw = String(card?.session_range || "").trim();
+      const m = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (m) {
+        const start = parseInt(m[1], 10);
+        const end = parseInt(m[2], 10);
+        if (start >= 1 && start <= 20 && end >= start && end <= 20) {
+          return `${start}-${end}`;
+        }
+      }
+      const order = this.resolveWorksheetOrder(card?.worksheet_code || card?.code, card?.order_no);
+      return `${Math.max(1, (order * 2) - 1)}-${Math.min(20, order * 2)}`;
+    },
+
+    formatDueDate(dueAt) {
+      if (!dueAt) return "ตามกำหนดในชั้นเรียน";
+      const d = new Date(dueAt);
+      if (isNaN(d.getTime()) || d.getFullYear() < 2000) return "ตามกำหนดในชั้นเรียน";
+      return d.toLocaleDateString("th-TH");
+    },
+
     applyWorksheetFilter() {
       const container = document.getElementById("student-worksheets-container");
       container.innerHTML = "";
@@ -805,6 +845,10 @@ document.addEventListener("DOMContentLoaded", () => {
           actionBtnText = `<i data-lucide="refresh-cw"></i> ปรับปรุงและส่งงานใหม่ (v${(card.submission_latest_version_no || 1) + 1})`;
         }
 
+        const displayTitle = this.resolveWorksheetTitle(card);
+        const displaySessionRange = this.resolveWorksheetSessionRange(card);
+        const displayDueDate = this.formatDueDate(card.due_at);
+
         cardEl.innerHTML = `
           <div class="worksheet-header">
             <span class="worksheet-code-badge">${card.worksheet_code}</span>
@@ -813,10 +857,10 @@ document.addEventListener("DOMContentLoaded", () => {
               <span class="status-badge status-${card.main_status}">${card.status_label_th}</span>
             </div>
           </div>
-          <div class="worksheet-title">${card.title}</div>
+          <div class="worksheet-title">${displayTitle}</div>
           <div class="worksheet-meta">
-            <div style="display:flex;align-items:center;gap:6px"><i data-lucide="calendar" style="width:14px;height:14px;color:var(--cyan-neon)"></i> กำหนดส่ง: ${new Date(card.due_at).toLocaleDateString("th-TH")}</div>
-            <div style="display:flex;align-items:center;gap:6px"><i data-lucide="clock" style="width:14px;height:14px;color:var(--text-muted)"></i> คาบเรียนที่: ${card.session_range} (ครั้งละ 100 นาที)</div>
+            <div style="display:flex;align-items:center;gap:6px"><i data-lucide="calendar" style="width:14px;height:14px;color:var(--cyan-neon)"></i> กำหนดส่ง: ${displayDueDate}</div>
+            <div style="display:flex;align-items:center;gap:6px"><i data-lucide="clock" style="width:14px;height:14px;color:var(--text-muted)"></i> คาบเรียนที่: ${displaySessionRange} (ครั้งละ 100 นาที)</div>
             ${card.submission_latest_version_no > 0 ? `<div style="display:flex;align-items:center;gap:6px"><i data-lucide="history" style="width:14px;height:14px;color:var(--emerald-bio)"></i> ประวัติ: ส่งแล้ว ${card.submission_latest_version_no} เวอร์ชัน (ล่าสุด v${card.submission_latest_version_no})</div>` : ""}
           </div>
           <div class="tasks-container">
@@ -826,11 +870,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ${tasksHtml}
           </div>
           <div style="margin-top:auto;padding-top:10px">
-            <button class="btn btn-primary btn-open-upload" style="width:100%" data-code="${card.worksheet_code}" data-title="${card.title}">
+            <button class="btn btn-primary btn-open-upload" style="width:100%" data-code="${card.worksheet_code}" data-title="${displayTitle}">
               ${actionBtnText}
             </button>
             ${card.submission_latest_version_no > 0 ? `
-              <button class="btn btn-secondary btn-sm btn-view-history" style="width:100%;margin-top:8px" data-code="${card.worksheet_code}" data-title="${card.title}">
+              <button class="btn btn-secondary btn-sm btn-view-history" style="width:100%;margin-top:8px" data-code="${card.worksheet_code}" data-title="${displayTitle}">
                 <i data-lucide="history"></i> ดูประวัติการส่งงาน (${card.submission_latest_version_no} เวอร์ชัน)
               </button>
             ` : ""}
@@ -844,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const histBtn = cardEl.querySelector(".btn-view-history");
         if (histBtn) {
           histBtn.addEventListener("click", () => {
-            this.openStudentHistoryModal(card.worksheet_code, card.title);
+            this.openStudentHistoryModal(card.worksheet_code, displayTitle);
           });
         }
 
@@ -955,11 +999,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let worksheetBtnHtml = "";
         if (s.linked_worksheet_code) {
-          const wsNum = s.linked_worksheet_code.replace(/\D/g, "");
+          const wsNum = this.resolveWorksheetOrder(s.linked_worksheet_code, 1);
           worksheetBtnHtml = `
             <button class="session-worksheet-link-btn" onclick="window.app.jumpToWorksheet('${s.linked_worksheet_code}')">
               <i data-lucide="file-text"></i>
-              <span>ใบงานที่ ${parseInt(wsNum, 10) || 1} (${s.linked_worksheet_code})</span>
+              <span>ใบงานที่ ${wsNum} (${s.linked_worksheet_code})</span>
             </button>
           `;
         }
@@ -1045,7 +1089,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (titleEl) {
         titleEl.innerHTML = `<i data-lucide="file-up" style="color:var(--cyan-neon)"></i> ส่งใบงาน: ${card.worksheet_code}`;
       }
-      document.getElementById("modal-upload-subtitle").textContent = card.title;
+      document.getElementById("modal-upload-subtitle").textContent = this.resolveWorksheetTitle(card);
       document.getElementById("upload-note").value = "";
       document.getElementById("upload-previews-container").innerHTML = "";
       document.getElementById("upload-progress-box").style.display = "none";
@@ -1424,7 +1468,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div style="display:flex;align-items:center;gap:8px">
                 <i data-lucide="folder-check" style="color:var(--cyan-neon);width:18px;height:18px"></i>
                 <span style="font-family:var(--font-hud);font-weight:700;color:var(--text-cyan);font-size:14px">
-                  ติดตามการส่งงาน: ${wsInfo ? wsInfo.title || wsInfo.code : wsCode}
+                  ติดตามการส่งงาน: ${wsInfo ? this.resolveWorksheetTitle(wsInfo) : wsCode}
                 </span>
                 <span style="font-size:12px;color:var(--text-muted);margin-left:8px">
                   (ส่งแล้ว ${submittedStudents.length} / ${rows.length} คน)
@@ -1457,7 +1501,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       const thWorksheets = worksheets_header.map(ws => `
-        <th title="${ws.title}" style="text-align:center">${ws.code}</th>
+        <th title="${this.resolveWorksheetTitle(ws)}" style="text-align:center">${ws.code}</th>
       `).join("");
 
       const rowsHtml = rows.map(r => {

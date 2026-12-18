@@ -13,34 +13,34 @@
     minutes_per_session: 100,
     state: "published",
     worksheets: [
-      { code: "PHT4-W01", title: "ใบงานที่ 1: การวัดและเครื่องมือทางกายภาพสุขภาพ", order_no: 1, session_start: 1, session_end: 2, due_at: "2026-06-15T23:59:59Z" },
-      { code: "PHT4-W02", title: "ใบงานที่ 2: กลศาสตร์การเคลื่อนที่ของร่างกายมนุษย์", order_no: 2, session_start: 3, session_end: 4, due_at: "2026-06-30T23:59:59Z" },
-      { code: "PHT4-W03", title: "ใบงานที่ 3: แรง สมดุล และจุดศูนย์ถ่วงทางกายวิภาค", order_no: 3, session_start: 5, session_end: 6, due_at: "2026-07-15T23:59:59Z" },
-      { code: "PHT4-W04", title: "ใบงานที่ 4: งาน พลังงาน และการเผาผลาญในระบบชีวกล", order_no: 4, session_start: 7, session_end: 8, due_at: "2026-07-31T23:59:59Z" },
-      { code: "PHT4-W05", title: "ใบงานที่ 5: โมเมนตัมและการชนในการป้องกันการบาดเจ็บ", order_no: 5, session_start: 9, session_end: 10, due_at: "2026-08-15T23:59:59Z" },
-      { code: "PHT4-W06", title: "ใบงานที่ 6: การหมุนและทอร์กของข้อต่อและกล้ามเนื้อ", order_no: 6, session_start: 11, session_end: 12, due_at: "2026-08-31T23:59:59Z" },
-      { code: "PHT4-W07", title: "ใบงานที่ 7: ความยืดหยุ่นและความเค้นของกระดูกและเอ็น", order_no: 7, session_start: 13, session_end: 14, due_at: "2026-09-15T23:59:59Z" },
-      { code: "PHT4-W08", title: "ใบงานที่ 8: ของไหล ความดันโลหิต และการไหลเวียนเลือด", order_no: 8, session_start: 15, session_end: 17, due_at: "2026-09-30T23:59:59Z" },
-      { code: "PHT4-W09", title: "ใบงานที่ 9: บูรณาการโครงงานฟิสิกส์สุขภาพเทคโนโลยี ม.4", order_no: 9, session_start: 18, session_end: 20, due_at: "2026-10-15T23:59:59Z" }
+      { code: "PHT4-W01", title: "ใบงานที่ 1: การวัดและเลขนัยสำคัญทางชีวกลศาสตร์", order_no: 1, session_start: 1, session_end: 2, due_at: "2026-06-15T23:59:59Z" },
+      { code: "PHT4-W02", title: "ใบงานที่ 2: การเคลื่อนที่แนวตรงของระบบกล้ามเนื้อและข้อต่อ", order_no: 2, session_start: 3, session_end: 4, due_at: "2026-06-30T23:59:59Z" },
+      { code: "PHT4-W03", title: "ใบงานที่ 3: การออกแบบแอพพลิเคชันที่ 1 คำนวณดัชนีมวลกาย BMI", order_no: 3, session_start: 5, session_end: 6, due_at: "2026-07-15T23:59:59Z" },
+      { code: "PHT4-W04", title: "ใบงานที่ 4: การออกแบบแอพพลิเคชันที่ 2 ตรวจวัดระดับเสียง", order_no: 4, session_start: 7, session_end: 8, due_at: "2026-07-31T23:59:59Z" },
+      { code: "PHT4-W05", title: "ใบงานที่ 5: การออกแบบแอพพลิเคชันที่ 3", order_no: 5, session_start: 9, session_end: 10, due_at: "2026-08-15T23:59:59Z" },
+      { code: "PHT4-W06", title: "ใบงานที่ 6: การออกแบบแอพพลิเคชันที่ 4", order_no: 6, session_start: 11, session_end: 12, due_at: "2026-08-31T23:59:59Z" },
+      { code: "PHT4-W07", title: "ใบงานที่ 7: การออกแบบแอพพลิเคชันที่ 5", order_no: 7, session_start: 13, session_end: 14, due_at: "2026-09-15T23:59:59Z" },
+      { code: "PHT4-W08", title: "ใบงานที่ 8: การออกแบบแอพพลิเคชันที่ 6", order_no: 8, session_start: 15, session_end: 17, due_at: "2026-09-30T23:59:59Z" },
+      { code: "PHT4-W09", title: "ใบงานที่ 9: การนำเสนอชิ้นงาน", order_no: 9, session_start: 18, session_end: 20, due_at: "2026-10-15T23:59:59Z" }
     ],
     tasks: [
-      { task_code: "T4-01", title: "การทดลองการวัดความดันและสัญญาณชีพ", max_points_int: 1000, required: true },
-      { task_code: "T4-02", title: "การวิเคราะห์เวกเตอร์การเคลื่อนไหวของข้อเท้า", max_points_int: 1000, required: true },
-      { task_code: "T4-03", title: "การคำนวณสมดุลแรงและจุดศูนย์ถ่วง (Link W3, W4)", max_points_int: 1500, required: true },
-      { task_code: "T4-04", title: "การคำนวณกำลังงานของการก้าวเดิน", max_points_int: 1000, required: true },
-      { task_code: "T4-05", title: "การทดสอบแรงดลและการซับแรงกระแทก", max_points_int: 1000, required: true },
-      { task_code: "T4-06", title: "การวัดทอร์กแขนกลไบโอเมคานิกส์", max_points_int: 1000, required: true },
-      { task_code: "T4-07", title: "การทดสอบมอดุลัสของยังของวัสดุกายภาพ", max_points_int: 1000, required: true },
-      { task_code: "T4-08", title: "แบบจำลองความดันสถิตในระบบหลอดเลือด", max_points_int: 1000, required: true },
+      { task_code: "T4-01", title: "ใบงานที่ 1: การวัดและเลขนัยสำคัญทางชีวกลศาสตร์", max_points_int: 1000, required: true },
+      { task_code: "T4-02", title: "ใบงานที่ 2: การเคลื่อนที่แนวตรงของระบบกล้ามเนื้อและข้อต่อ", max_points_int: 1000, required: true },
+      { task_code: "T4-03", title: "ใบงานที่ 3: การออกแบบแอพพลิเคชันที่ 1 คำนวณดัชนีมวลกาย BMI", max_points_int: 1000, required: true },
+      { task_code: "T4-04", title: "ใบงานที่ 4: การออกแบบแอพพลิเคชันที่ 2 ตรวจวัดระดับเสียง", max_points_int: 1000, required: true },
+      { task_code: "T4-05", title: "ใบงานที่ 5: การออกแบบแอพพลิเคชันที่ 3", max_points_int: 1000, required: true },
+      { task_code: "T4-06", title: "ใบงานที่ 6: การออกแบบแอพพลิเคชันที่ 4", max_points_int: 1000, required: true },
+      { task_code: "T4-07", title: "ใบงานที่ 7: การออกแบบแอพพลิเคชันที่ 5", max_points_int: 1000, required: true },
+      { task_code: "T4-08", title: "ใบงานที่ 8: การออกแบบแอพพลิเคชันที่ 6", max_points_int: 1000, required: true },
       {
         task_code: "T4-09",
-        title: "โครงงานนวัตกรรมฟิสิกส์สุขภาพกลุ่ม ม.4",
-        max_points_int: 1500,
+        title: "ใบงานที่ 9: การนำเสนอชิ้นงาน",
+        max_points_int: 2000,
         scoring_scope: "mixed",
         required: true,
         components: [
           { component_id: "comp_shared", label: "ผลงานโครงงานกลุ่ม", max_points_int: 1000 },
-          { component_id: "comp_individual", label: "การนำเสนอรายบุคคล", max_points_int: 500 }
+          { component_id: "comp_individual", label: "การนำเสนอรายบุคคล", max_points_int: 1000 }
         ]
       }
     ],
@@ -48,7 +48,6 @@
       { worksheet_code: "PHT4-W01", task_code: "T4-01" },
       { worksheet_code: "PHT4-W02", task_code: "T4-02" },
       { worksheet_code: "PHT4-W03", task_code: "T4-03" },
-      { worksheet_code: "PHT4-W04", task_code: "T4-03" },
       { worksheet_code: "PHT4-W04", task_code: "T4-04" },
       { worksheet_code: "PHT4-W05", task_code: "T4-05" },
       { worksheet_code: "PHT4-W06", task_code: "T4-06" },

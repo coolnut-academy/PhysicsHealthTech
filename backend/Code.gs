@@ -449,18 +449,24 @@ class SheetRepository {
       const assignmentsTable = this.getTable("Assignments") || [];
       const asgForGrade = assignmentsTable.filter(a => a.academic_year_id === syl.academic_year_id && a.grade === syl.grade);
 
+      const taskByCode = new Map();
+      tasks.forEach(t => taskByCode.set(t.task_code, t));
+
       const wsMap = new Map();
       links.forEach(l => {
         if (!wsMap.has(l.worksheet_code)) {
           const asg = asgForGrade.find(a => a.worksheet_code === l.worksheet_code);
-          const order = asg ? asg.order_no : (parseInt(String(l.worksheet_code).replace(/\D/g, ""), 10) || 1);
+          const wsMatch = String(l.worksheet_code || "").match(/W(\d+)$/i);
+          const parsedOrder = wsMatch ? parseInt(wsMatch[1], 10) : (Number(l.display_order) || 1);
+          const order = (asg && Number(asg.order_no)) ? Number(asg.order_no) : parsedOrder;
+          const linkedTask = taskByCode.get(l.task_code);
           wsMap.set(l.worksheet_code, {
             code: l.worksheet_code,
             worksheet_code: l.worksheet_code,
-            title: asg ? asg.title : `ใบงานที่ ${order}`,
+            title: (asg && asg.title) ? asg.title : (linkedTask && linkedTask.title ? linkedTask.title : `ใบงานที่ ${order}`),
             order_no: order,
-            session_start: asg ? asg.session_start : Math.max(1, (order * 2) - 1),
-            session_end: asg ? asg.session_end : Math.min(20, order * 2),
+            session_start: (asg && asg.session_start) ? asg.session_start : Math.max(1, (order * 2) - 1),
+            session_end: (asg && asg.session_end) ? asg.session_end : Math.min(20, order * 2),
             due_at: asg ? asg.due_at : null,
             task_codes: [l.task_code]
           });
@@ -1904,7 +1910,10 @@ const StudentService = {
         };
       });
 
-      const orderNo = ws.order_no || (parseInt(String(wsCode).replace(/\D/g, ""), 10) || 1);
+      const wsMatch = String(wsCode || "").match(/W(\d+)$/i);
+      const orderNo = (ws.order_no && Number(ws.order_no) <= 50)
+        ? Number(ws.order_no)
+        : (wsMatch ? parseInt(wsMatch[1], 10) : 1);
       const sessionRange = (ws.session_start && ws.session_end) 
         ? `${ws.session_start}-${ws.session_end}` 
         : `${Math.max(1, (orderNo * 2) - 1)}-${Math.min(20, orderNo * 2)}`;
@@ -2835,15 +2844,15 @@ const AcademicYearService = {
 
     // Clone 9 worksheet templates per grade as draft assignments
     const defaultM4Titles = [
-      "การวัดและเครื่องมือทางกายภาพสุขภาพ",
-      "กลศาสตร์การเคลื่อนที่ของร่างกายมนุษย์",
-      "แรง สมดุล และจุดศูนย์ถ่วงทางกายวิภาค",
-      "งาน พลังงาน และการเผาผลาญในระบบชีวกล",
-      "โมเมนตัมและการชนในการป้องกันการบาดเจ็บ",
-      "การหมุนและทอร์กของข้อต่อและกล้ามเนื้อ",
-      "ความยืดหยุ่นและความเค้นของกระดูกและเอ็น",
-      "ของไหล ความดันโลหิต และการไหลเวียนเลือด",
-      "บูรณาการโครงงานฟิสิกส์สุขภาพเทคโนโลยี ม.4"
+      "การวัดและเลขนัยสำคัญทางชีวกลศาสตร์",
+      "การเคลื่อนที่แนวตรงของระบบกล้ามเนื้อและข้อต่อ",
+      "การออกแบบแอพพลิเคชันที่ 1 คำนวณดัชนีมวลกาย BMI",
+      "การออกแบบแอพพลิเคชันที่ 2 ตรวจวัดระดับเสียง",
+      "การออกแบบแอพพลิเคชันที่ 3",
+      "การออกแบบแอพพลิเคชันที่ 4",
+      "การออกแบบแอพพลิเคชันที่ 5",
+      "การออกแบบแอพพลิเคชันที่ 6",
+      "การนำเสนอชิ้นงาน"
     ];
 
     const defaultM5Titles = [
@@ -4420,13 +4429,13 @@ function seedSampleData() {
       const m4Tasks = [
         ["task_m4_T4-01", "syl_m4_2570_v1", "T4-01", "ใบงานที่ 1: การวัดและเลขนัยสำคัญทางชีวกลศาสตร์", 1000, "individual_only", "{}", true, 1],
         ["task_m4_T4-02", "syl_m4_2570_v1", "T4-02", "ใบงานที่ 2: การเคลื่อนที่แนวตรงของระบบกล้ามเนื้อและข้อต่อ", 1000, "individual_only", "{}", true, 2],
-        ["task_m4_T4-03", "syl_m4_2570_v1", "T4-03", "ใบงานที่ 3: แรงและกฎการเคลื่อนที่ของนิวตันในกายภาพบำบัด", 1000, "individual_only", "{}", true, 3],
-        ["task_m4_T4-04", "syl_m4_2570_v1", "T4-04", "ใบงานที่ 4: สมดุลกลและการทรงตัวของกระดูกสันหลัง", 1000, "individual_only", "{}", true, 4],
-        ["task_m4_T4-05", "syl_m4_2570_v1", "T4-05", "ใบงานที่ 5: งาน พลังงาน และการเผาผลาญในร่างกายมนุษย์", 1000, "individual_only", "{}", true, 5],
-        ["task_m4_T4-06", "syl_m4_2570_v1", "T4-06", "ใบงานที่ 6: โมเมนตัมและการชนในการบาดเจ็บทางกีฬา", 1000, "individual_only", "{}", true, 6],
-        ["task_m4_T4-07", "syl_m4_2570_v1", "T4-07", "ใบงานที่ 7: การเคลื่อนที่แบบโพรเจกไทล์และการเคลื่อนที่แบบวงกลม", 1000, "individual_only", "{}", true, 7],
-        ["task_m4_T4-08", "syl_m4_2570_v1", "T4-08", "ใบงานที่ 8: การเคลื่อนที่แบบฮาร์มอนิกอย่างง่ายและการสั่นสะเทือน", 1000, "individual_only", "{}", true, 8],
-        ["task_m4_T4-09", "syl_m4_2570_v1", "T4-09", "ใบงานที่ 9: โครงงานประยุกต์ฟิสิกส์สุขภาพและการนำเสนอชิ้นงาน", 2000, "group_individual_hybrid", JSON.stringify({ shared_max: 1000, individual_max: 1000 }), true, 9]
+        ["task_m4_T4-03", "syl_m4_2570_v1", "T4-03", "ใบงานที่ 3: การออกแบบแอพพลิเคชันที่ 1 คำนวณดัชนีมวลกาย BMI", 1000, "individual_only", "{}", true, 3],
+        ["task_m4_T4-04", "syl_m4_2570_v1", "T4-04", "ใบงานที่ 4: การออกแบบแอพพลิเคชันที่ 2 ตรวจวัดระดับเสียง", 1000, "individual_only", "{}", true, 4],
+        ["task_m4_T4-05", "syl_m4_2570_v1", "T4-05", "ใบงานที่ 5: การออกแบบแอพพลิเคชันที่ 3", 1000, "individual_only", "{}", true, 5],
+        ["task_m4_T4-06", "syl_m4_2570_v1", "T4-06", "ใบงานที่ 6: การออกแบบแอพพลิเคชันที่ 4", 1000, "individual_only", "{}", true, 6],
+        ["task_m4_T4-07", "syl_m4_2570_v1", "T4-07", "ใบงานที่ 7: การออกแบบแอพพลิเคชันที่ 5", 1000, "individual_only", "{}", true, 7],
+        ["task_m4_T4-08", "syl_m4_2570_v1", "T4-08", "ใบงานที่ 8: การออกแบบแอพพลิเคชันที่ 6", 1000, "individual_only", "{}", true, 8],
+        ["task_m4_T4-09", "syl_m4_2570_v1", "T4-09", "ใบงานที่ 9: การนำเสนอชิ้นงาน", 2000, "group_individual_hybrid", JSON.stringify({ shared_max: 1000, individual_max: 1000 }), true, 9]
       ];
 
       for (const t of m4Tasks) {
@@ -4502,13 +4511,13 @@ function importOfficialRoster2569() {
       const m4Tasks = [
         ["task_m4_2569_T4-01", "syl_m4_2569_v1", "T4-01", "ใบงานที่ 1: การวัดและเลขนัยสำคัญทางชีวกลศาสตร์", 1000, "individual_only", "{}", true, 1],
         ["task_m4_2569_T4-02", "syl_m4_2569_v1", "T4-02", "ใบงานที่ 2: การเคลื่อนที่แนวตรงของระบบกล้ามเนื้อและข้อต่อ", 1000, "individual_only", "{}", true, 2],
-        ["task_m4_2569_T4-03", "syl_m4_2569_v1", "T4-03", "ใบงานที่ 3: แรงและกฎการเคลื่อนที่ของนิวตันในกายภาพบำบัด", 1000, "individual_only", "{}", true, 3],
-        ["task_m4_2569_T4-04", "syl_m4_2569_v1", "T4-04", "ใบงานที่ 4: สมดุลกลและการทรงตัวของกระดูกสันหลัง", 1000, "individual_only", "{}", true, 4],
-        ["task_m4_2569_T4-05", "syl_m4_2569_v1", "T4-05", "ใบงานที่ 5: งาน พลังงาน และการเผาผลาญในร่างกายมนุษย์", 1000, "individual_only", "{}", true, 5],
-        ["task_m4_2569_T4-06", "syl_m4_2569_v1", "T4-06", "ใบงานที่ 6: โมเมนตัมและการชนในการบาดเจ็บทางกีฬา", 1000, "individual_only", "{}", true, 6],
-        ["task_m4_2569_T4-07", "syl_m4_2569_v1", "T4-07", "ใบงานที่ 7: การเคลื่อนที่แบบโพรเจกไทล์และการเคลื่อนที่แบบวงกลม", 1000, "individual_only", "{}", true, 7],
-        ["task_m4_2569_T4-08", "syl_m4_2569_v1", "T4-08", "ใบงานที่ 8: การเคลื่อนที่แบบฮาร์มอนิกอย่างง่ายและการสั่นสะเทือน", 1000, "individual_only", "{}", true, 8],
-        ["task_m4_2569_T4-09", "syl_m4_2569_v1", "T4-09", "ใบงานที่ 9: โครงงานประยุกต์ฟิสิกส์สุขภาพและการนำเสนอชิ้นงาน", 2000, "group_individual_hybrid", JSON.stringify({ shared_max: 1000, individual_max: 1000 }), true, 9]
+        ["task_m4_2569_T4-03", "syl_m4_2569_v1", "T4-03", "ใบงานที่ 3: การออกแบบแอพพลิเคชันที่ 1 คำนวณดัชนีมวลกาย BMI", 1000, "individual_only", "{}", true, 3],
+        ["task_m4_2569_T4-04", "syl_m4_2569_v1", "T4-04", "ใบงานที่ 4: การออกแบบแอพพลิเคชันที่ 2 ตรวจวัดระดับเสียง", 1000, "individual_only", "{}", true, 4],
+        ["task_m4_2569_T4-05", "syl_m4_2569_v1", "T4-05", "ใบงานที่ 5: การออกแบบแอพพลิเคชันที่ 3", 1000, "individual_only", "{}", true, 5],
+        ["task_m4_2569_T4-06", "syl_m4_2569_v1", "T4-06", "ใบงานที่ 6: การออกแบบแอพพลิเคชันที่ 4", 1000, "individual_only", "{}", true, 6],
+        ["task_m4_2569_T4-07", "syl_m4_2569_v1", "T4-07", "ใบงานที่ 7: การออกแบบแอพพลิเคชันที่ 5", 1000, "individual_only", "{}", true, 7],
+        ["task_m4_2569_T4-08", "syl_m4_2569_v1", "T4-08", "ใบงานที่ 8: การออกแบบแอพพลิเคชันที่ 6", 1000, "individual_only", "{}", true, 8],
+        ["task_m4_2569_T4-09", "syl_m4_2569_v1", "T4-09", "ใบงานที่ 9: การนำเสนอชิ้นงาน", 2000, "group_individual_hybrid", JSON.stringify({ shared_max: 1000, individual_max: 1000 }), true, 9]
       ];
       m4Tasks.forEach(t => taskSheet.appendRow(t));
       for (let i = 1; i <= 9; i++) {

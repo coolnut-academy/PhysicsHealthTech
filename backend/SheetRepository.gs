@@ -358,18 +358,24 @@ class SheetRepository {
       const assignmentsTable = this.getTable("Assignments") || [];
       const asgForGrade = assignmentsTable.filter(a => a.academic_year_id === syl.academic_year_id && a.grade === syl.grade);
 
+      const taskByCode = new Map();
+      tasks.forEach(t => taskByCode.set(t.task_code, t));
+
       const wsMap = new Map();
       links.forEach(l => {
         if (!wsMap.has(l.worksheet_code)) {
           const asg = asgForGrade.find(a => a.worksheet_code === l.worksheet_code);
-          const order = asg ? asg.order_no : (parseInt(String(l.worksheet_code).replace(/\D/g, ""), 10) || 1);
+          const wsMatch = String(l.worksheet_code || "").match(/W(\d+)$/i);
+          const parsedOrder = wsMatch ? parseInt(wsMatch[1], 10) : (Number(l.display_order) || 1);
+          const order = (asg && Number(asg.order_no)) ? Number(asg.order_no) : parsedOrder;
+          const linkedTask = taskByCode.get(l.task_code);
           wsMap.set(l.worksheet_code, {
             code: l.worksheet_code,
             worksheet_code: l.worksheet_code,
-            title: asg ? asg.title : `ใบงานที่ ${order}`,
+            title: (asg && asg.title) ? asg.title : (linkedTask && linkedTask.title ? linkedTask.title : `ใบงานที่ ${order}`),
             order_no: order,
-            session_start: asg ? asg.session_start : Math.max(1, (order * 2) - 1),
-            session_end: asg ? asg.session_end : Math.min(20, order * 2),
+            session_start: (asg && asg.session_start) ? asg.session_start : Math.max(1, (order * 2) - 1),
+            session_end: (asg && asg.session_end) ? asg.session_end : Math.min(20, order * 2),
             due_at: asg ? asg.due_at : null,
             task_codes: [l.task_code]
           });
